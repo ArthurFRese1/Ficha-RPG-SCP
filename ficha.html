@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNDAÇÃO SCP — Ficha de Pessoal | Sistema de Campo</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/ficha.css">
+</head>
+<body>
+  <div class="classification-bar no-print">
+    <span>FUNDAÇÃO SCP // FICHA DE PESSOAL — SISTEMA DE CAMPO</span>
+    <span class="tag-restricted">CONFIDENCIAL • ACESSO RESTRITO</span>
+  </div>
+
+  <header class="scp-header no-print">
+    <div class="scp-brand">
+      <img src="assets/icons/Funda%C3%A7%C3%A3o_SCP.png" alt="Símbolo da Fundação SCP" class="scp-emblem">
+      <div class="scp-brand-titles">
+        <h1 id="sheet-header-name">Carregando Ficha...</h1>
+        <p id="sheet-header-meta">Registro Oficial de Campo</p>
+      </div>
+    </div>
+
+    <div class="scp-nav">
+      <a href="index.html" class="btn">← Arquivo Central</a>
+      <button type="button" class="btn" id="btn-edit-from-sheet">Editar no Criador</button>
+      <button type="button" class="btn btn-amber" id="btn-save-live-sheet">Salvar Alterações</button>
+      <button type="button" class="btn" id="btn-print-sheet">Imprimir</button>
+      <button type="button" class="btn btn-primary" id="btn-export-pdf">Exportar PDF Editável</button>
+    </div>
+  </header>
+
+  <main class="sheet-workspace">
+    <div class="pdf-upload-fallback no-print" id="pdf-fallback-box" style="display:none;">
+      <span class="form-hint">Se abriu via <code>file://</code>, selecione o PDF base caso o navegador bloqueie leitura local:</span>
+      <input type="file" id="manual-base-pdf" accept="application/pdf" class="form-control input-compact">
+    </div>
+
+    <div id="sheet-error" class="scp-alert danger" style="display:none; max-width:920px; margin:20px auto;"></div>
+
+    <div class="sheets-container" id="sheets-container">
+      <article class="paper-sheet" id="sheet-front" aria-label="Ficha de Pessoal">
+        <div class="sheet-top-bar">
+          <div class="sheet-id-strip">
+            <div class="sheet-portrait-mini" id="sf-portrait-mini">
+              <span>SEM FOTO</span>
+            </div>
+            <div class="sheet-id-fields">
+              <div class="sheet-id-row">
+                <div class="sheet-field">
+                  <label for="sf-nome">PERSONAGEM</label>
+                  <input type="text" class="sheet-inline-input bold" id="sf-nome">
+                </div>
+                <div class="sheet-field">
+                  <label for="sf-jogador">JOGADOR(A)</label>
+                  <input type="text" class="sheet-inline-input" id="sf-jogador">
+                </div>
+              </div>
+              <div class="sheet-id-row">
+                <div class="sheet-field">
+                  <label for="sf-funcao">FUNÇÃO / PROFISSÃO</label>
+                  <input type="text" class="sheet-inline-input" id="sf-funcao">
+                </div>
+                <div class="sheet-field-mini">
+                  <div class="sheet-field">
+                    <label>NÍVEL</label>
+                    <div class="sheet-pill-val" id="sf-nivel">1</div>
+                  </div>
+                  <div class="sheet-field">
+                    <label>CATEGORIA</label>
+                    <div class="sheet-pill-val" id="sf-tipo">FUNC.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="sheet-main-columns">
+          <div class="sheet-col-left">
+            <div class="sheet-section-bar">ATRIBUTOS</div>
+            <div class="triangle-diagram">
+              <svg class="triangle-lines" viewBox="0 0 280 210" aria-hidden="true">
+                <polygon points="140,42 64,162 216,162" fill="none" stroke="#475569" stroke-width="2.5"/>
+              </svg>
+              <div class="attr-node node-men">
+                <div class="attr-adjust-row no-print">
+                  <button type="button" class="attr-step-btn" data-attr-adjust="MEN" data-delta="-1" aria-label="Diminuir Mente">−</button>
+                  <div class="attr-circle" id="sf-men">0</div>
+                  <button type="button" class="attr-step-btn" data-attr-adjust="MEN" data-delta="1" aria-label="Aumentar Mente">+</button>
+                </div>
+                <div class="attr-node-label"><strong>MEN</strong><span>MENTE</span></div>
+              </div>
+              <div class="attr-node node-for">
+                <div class="attr-adjust-row no-print">
+                  <button type="button" class="attr-step-btn" data-attr-adjust="FOR" data-delta="-1" aria-label="Diminuir Força">−</button>
+                  <div class="attr-circle" id="sf-for">0</div>
+                  <button type="button" class="attr-step-btn" data-attr-adjust="FOR" data-delta="1" aria-label="Aumentar Força">+</button>
+                </div>
+                <div class="attr-node-label"><strong>FOR</strong><span>FORÇA</span></div>
+              </div>
+              <div class="attr-node node-ene">
+                <div class="attr-adjust-row no-print">
+                  <button type="button" class="attr-step-btn" data-attr-adjust="ENE" data-delta="-1" aria-label="Diminuir Energia">−</button>
+                  <div class="attr-circle" id="sf-ene">0</div>
+                  <button type="button" class="attr-step-btn" data-attr-adjust="ENE" data-delta="1" aria-label="Aumentar Energia">+</button>
+                </div>
+                <div class="attr-node-label"><strong>ENE</strong><span>ENERGIA</span></div>
+              </div>
+            </div>
+
+            <div class="sheet-section-bar">SAÚDE &amp; SANIDADE</div>
+            <div class="bars-stack">
+              <div class="stat-bar-block">
+                <div class="stat-bar-header">
+                  <span>VIDA (PV)</span>
+                  <div class="stat-bar-controls">
+                    <button type="button" class="btn btn-sm" id="btn-pv-dec-5">−5</button>
+                    <button type="button" class="btn btn-sm" id="btn-pv-dec-1">−1</button>
+                    <strong id="sf-pv-display">10 / 10</strong>
+                    <button type="button" class="btn btn-sm" id="btn-pv-inc-1">+1</button>
+                    <button type="button" class="btn btn-sm" id="btn-pv-inc-5">+5</button>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill pv-fill" id="sf-pv-bar" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="stat-bar-block">
+                <div class="stat-bar-header">
+                  <span>SANIDADE (SAN)</span>
+                  <div class="stat-bar-controls">
+                    <button type="button" class="btn btn-sm" id="btn-san-dec-5">−5</button>
+                    <button type="button" class="btn btn-sm" id="btn-san-dec-1">−1</button>
+                    <strong id="sf-san-display">0 / 0</strong>
+                    <button type="button" class="btn btn-sm" id="btn-san-inc-1">+1</button>
+                    <button type="button" class="btn btn-sm" id="btn-san-inc-5">+5</button>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill san-fill" id="sf-san-bar" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-section-bar">DEFESAS &amp; SANIDADE</div>
+            <div class="defenses-sheet-grid">
+              <div class="def-sheet-item">
+                <strong>DEFESA</strong>
+                <span>1d20 + FOR</span>
+                <div class="def-sheet-box" id="sf-def">1d20 + 0</div>
+              </div>
+              <div class="def-sheet-item">
+                <strong>DESVIO</strong>
+                <span>1d20 + ENE</span>
+                <div class="def-sheet-box" id="sf-des">1d20 + 0</div>
+              </div>
+              <div class="def-sheet-item">
+                <strong>CONTRA-ATAQUE</strong>
+                <span>1d20 • dano ÷ 2</span>
+                <div class="def-sheet-box muted">1d20</div>
+              </div>
+            </div>
+
+            <div class="sanity-sheet-box">
+              <div class="san-top-line">
+                <span>TESTE DE SANIDADE</span>
+                <strong id="sf-rolagem-san">1d20</strong>
+              </div>
+              <p><strong>CLASSE-D:</strong> 2d20 (menor) -2 &nbsp;|&nbsp; <strong>N1:</strong> 1d20 &nbsp;|&nbsp; <strong>N2:</strong> 2d20 (maior)</p>
+              <p><strong>N3:</strong> 2d20 (maior) +1 &nbsp;|&nbsp; <strong>N4:</strong> 2d20 (maior) +2</p>
+              <p class="san-loss-note">Falha: <strong>1d4</strong> (Safe) • <strong>2d4</strong> (Euclid) • <strong>3d4</strong> (Keter)</p>
+            </div>
+          </div>
+
+          <div class="sheet-col-center">
+            <div class="sheet-section-bar">PERÍCIAS</div>
+            <div class="table-scroll">
+              <table class="sheet-skills-table">
+                <thead>
+                  <tr>
+                    <th class="col-sk-name">PERÍCIA</th>
+                    <th>ATR.</th>
+                    <th>TREINO</th>
+                    <th>TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody id="sf-skills-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sheet-col-right" id="sheet-right-panel"></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Pop-up: Cadastrar Equipamento / Arma -->
+  <div class="scp-modal-backdrop" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-modal-title">
+    <div class="scp-modal">
+      <div class="scp-modal-header">
+        <h3 class="scp-modal-title" id="weapon-modal-title">CADASTRAR NOVO EQUIPAMENTO</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-weapon-modal">✕</button>
+      </div>
+      <div class="scp-modal-body">
+        <input type="hidden" id="wm-edit-index" value="-1">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="wm-name">NOME DO ITEM <span class="req">*</span></label>
+            <input type="text" id="wm-name" class="form-control" placeholder="Ex.: Faca Tática, Pistola 9mm">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wm-type">TIPO DE ARMA <span class="req">*</span></label>
+            <select id="wm-type" class="form-control">
+              <option value="Arma branca">Arma branca</option>
+              <option value="Arma de fogo">Arma de fogo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wm-damage">DANO BASE <span class="req">*</span></label>
+            <input type="text" id="wm-damage" class="form-control" placeholder="Ex.: 4, 1d6, 2d8">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wm-range">DISTÂNCIA / ALCANCE <span class="req">*</span></label>
+            <input type="text" id="wm-range" class="form-control" placeholder="Ex.: Corpo a corpo, Curto (15m)">
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label" for="wm-improvements">DESCRIÇÃO / INFORMAÇÕES ADICIONAIS</label>
+            <textarea id="wm-improvements" class="form-control" rows="4" placeholder="Detalhes operacionais, calibre, observações..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label class="form-label">IMAGEM DO EQUIPAMENTO (OPCIONAL)</label>
+            <div class="item-img-upload">
+              <div id="wm-img-preview" class="item-img-box">Sem imagem</div>
+              <div>
+                <input type="file" id="wm-img-input" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" class="btn btn-sm" id="btn-wm-select-img">ESCOLHER ARQUIVO</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-wm-remove-img" style="display:none;">REMOVER</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scp-modal-footer">
+        <button type="button" class="btn" id="btn-cancel-weapon-modal">CANCELAR</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-weapon-modal">SALVAR EQUIPAMENTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up: Adicionar Nota -->
+  <div class="scp-modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="scp-modal">
+      <div class="scp-modal-header">
+        <h3 class="scp-modal-title" id="note-modal-title">Adicionar Nota</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-note-modal">✕</button>
+      </div>
+      <div class="scp-modal-body">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label class="form-label" for="nm-title">Título <span class="req">*</span></label>
+            <input type="text" id="nm-title" class="form-control" placeholder="Digite o título da nota...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="nm-content">Conteúdo <span class="req">*</span></label>
+            <textarea id="nm-content" class="form-control" rows="6" placeholder="Escreva o conteúdo da nota..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="scp-modal-footer">
+        <button type="button" class="btn" id="btn-cancel-note-modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-note-modal">Salvar Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true">
+    <button type="button" class="btn btn-sm image-lightbox-close" id="btn-close-lightbox">Fechar [ESC]</button>
+    <div class="image-lightbox-content">
+      <img id="lightbox-img" src="" alt="Imagem ampliada">
+      <span class="image-lightbox-caption" id="lightbox-caption"></span>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/pdf-export.js"></script>
+</body>
+</html>

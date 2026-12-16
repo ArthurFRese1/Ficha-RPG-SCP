@@ -1,0 +1,3 @@
+SISTEMA DE TIPOGRAFIA LOCAL — FUNDAÇÃO SCP
+A aplicação utiliza pilhas tipográficas nativas do sistema operacional (Consolas, 'Liberation Mono', 'Courier New', 'Segoe UI', Inter, Roboto, sans-serif) para garantir renderização instantânea, nítida e 100% offline sem requisições externas.
+Caso deseje adicionar fontes personalizadas (.woff2 / .ttf), coloque-as neste diretório e declare @font-face em css/global.css.

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNDAÇÃO SCP — Sistema de Campo | Criador de Fichas</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/creator.css">
+</head>
+<body>
+  <div class="classification-bar">
+    <span>FUNDAÇÃO SCP // DIRETORIA DE OPERAÇÕES DE CAMPO</span>
+    <span class="tag-restricted">ACESSO RESTRITO — DOCUMENTO INTERNO</span>
+  </div>
+
+  <header class="scp-header">
+    <div class="scp-brand">
+      <img src="assets/icons/Funda%C3%A7%C3%A3o_SCP.png" alt="Símbolo da Fundação SCP" class="scp-emblem">
+      <div class="scp-brand-titles">
+        <h1>SCP Character Creator</h1>
+        <p>Sistema de Campo • Registro de Pessoal &amp; Armamento</p>
+      </div>
+    </div>
+
+    <nav class="scp-nav" aria-label="Navegação Principal">
+      <button type="button" class="btn active" data-nav="library">Registro de Pessoal</button>
+      <button type="button" class="btn" data-nav="equipment">Arsenal &amp; Itens</button>
+      <button type="button" class="btn" data-nav="reference">Manual Rápido</button>
+      <button type="button" class="btn btn-primary" id="btn-new-character">+ Novo Registro</button>
+    </nav>
+  </header>
+
+  <main class="app-container">
+    <section id="view-library" class="view-section active">
+      <div class="scp-panel">
+        <div class="scp-panel-header">
+          <h2 class="scp-panel-title">Arquivo Central de Pessoal</h2>
+          <span class="badge" id="library-count">0 Registros</span>
+        </div>
+        <div class="scp-panel-body">
+          <div class="filter-bar">
+            <div class="form-group">
+              <label class="form-label" for="search-character">Pesquisar por Nome / Jogador</label>
+              <input type="search" id="search-character" class="form-control" placeholder="Ex.: Dr. Clef, D-9341...">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filter-category">Categoria</label>
+              <select id="filter-category" class="form-control">
+                <option value="all">Todas as Categorias</option>
+                <option value="Classe-D">Classe-D</option>
+                <option value="Funcionário da Fundação">Funcionário da Fundação</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filter-level">Nível de Acesso</label>
+              <select id="filter-level" class="form-control">
+                <option value="all">Todos os Níveis</option>
+                <option value="D">Classe-D (Sem Nível)</option>
+                <option value="1">Nível 1</option>
+                <option value="2">Nível 2</option>
+                <option value="3">Nível 3</option>
+                <option value="4">Nível 4</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="character-grid" class="character-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-creator" class="view-section">
+      <div class="scp-panel">
+        <div class="scp-panel-header">
+          <h2 class="scp-panel-title" id="creator-mode-title">Novo Registro de Pessoal</h2>
+          <button type="button" class="btn btn-sm" id="btn-cancel-creator">Voltar ao Arquivo</button>
+        </div>
+        <div class="scp-panel-body">
+          <div class="stepper" id="creator-stepper" role="tablist">
+            <button type="button" class="step-item active" data-step="1">1. Identificação</button>
+            <button type="button" class="step-item" data-step="2">2. Atributos</button>
+            <button type="button" class="step-item" data-step="3">3. Perícias</button>
+            <button type="button" class="step-item" data-step="4">4. Saúde &amp; Defesas</button>
+            <button type="button" class="step-item" data-step="5">5. Equipamentos</button>
+            <button type="button" class="step-item" data-step="6">6. Complementos</button>
+            <button type="button" class="step-item" data-step="7">7. Revisão Final</button>
+          </div>
+
+          <div class="creator-step active" data-step-panel="1">
+            <div class="scp-alert">
+              Defina a designação institucional e a credencial de segurança. Funcionários possuem Nível de Acesso de 1 a 4; Classe-D não possui credencial numérica.
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="char-category">Categoria <span class="req">*</span></label>
+                <select id="char-category" class="form-control">
+                  <option value="Funcionário da Fundação">Funcionário da Fundação</option>
+                  <option value="Classe-D">Classe-D</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="char-level">Nível de Acesso <span class="req">*</span></label>
+                <select id="char-level" class="form-control">
+                  <option value="1">Nível 1</option>
+                  <option value="2">Nível 2</option>
+                  <option value="3">Nível 3</option>
+                  <option value="4">Nível 4</option>
+                </select>
+                <span class="form-hint" id="level-hint">Credencial operacional de 1 a 4.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="char-name">Nome do Personagem <span class="req">*</span></label>
+                <input type="text" id="char-name" class="form-control" placeholder="Ex.: Agente Marcus Vance ou D-4812">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="char-player">Jogador(a) Responsável <span class="req">*</span></label>
+                <input type="text" id="char-player" class="form-control" placeholder="Nome do jogador">
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="char-profession">Função / Profissão <span class="req">*</span></label>
+                <input type="text" id="char-profession" class="form-control" placeholder="Ex.: Pesquisador de Campo, Especialista de Contenção, Ex-Mecânico">
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="2">
+            <div class="points-summary-bar">
+              <div>
+                <span class="summary-label">Pontos Disponíveis:</span>
+                <strong class="summary-value" id="attr-points-available">6</strong>
+              </div>
+              <div>
+                <span class="summary-label">Pontos Utilizados:</span>
+                <strong class="summary-value" id="attr-points-used">0</strong> / <span id="attr-points-total">6</span>
+              </div>
+              <div>
+                <span class="summary-label">Limite Recomendado por Atributo:</span>
+                <strong>5</strong>
+              </div>
+            </div>
+            <div id="attr-limit-warning" class="scp-alert warning" style="display:none;">
+              Aviso: Um ou mais atributos ultrapassaram o limite inicial recomendado de 5 pontos (permitido apenas mediante autorização do Mestre).
+            </div>
+
+            <div class="attributes-grid">
+              <div class="attribute-card">
+                <div class="attr-code">FOR</div>
+                <div class="attr-name">Força</div>
+                <p class="attr-desc">Vigor físico, combate corpo a corpo, Defesa passiva, PV e dano de armas brancas.</p>
+                <div class="attr-controls">
+                  <button type="button" class="btn btn-icon" data-attr-action="dec" data-attr="FOR">−</button>
+                  <span class="attr-val" id="val-FOR">0</span>
+                  <button type="button" class="btn btn-icon" data-attr-action="inc" data-attr="FOR">+</button>
+                </div>
+              </div>
+
+              <div class="attribute-card">
+                <div class="attr-code">MEN</div>
+                <div class="attr-name">Mente</div>
+                <p class="attr-desc">Intelecto, raciocínio técnico, investigação, Sanidade e resistência mental.</p>
+                <div class="attr-controls">
+                  <button type="button" class="btn btn-icon" data-attr-action="dec" data-attr="MEN">−</button>
+                  <span class="attr-val" id="val-MEN">0</span>
+                  <button type="button" class="btn btn-icon" data-attr-action="inc" data-attr="MEN">+</button>
+                </div>
+              </div>
+
+              <div class="attribute-card">
+                <div class="attr-code">ENE</div>
+                <div class="attr-name">Energia</div>
+                <p class="attr-desc">Agilidade, coordenação motora, furtividade, percepção, Desvio e Pontaria.</p>
+                <div class="attr-controls">
+                  <button type="button" class="btn btn-icon" data-attr-action="dec" data-attr="ENE">−</button>
+                  <span class="attr-val" id="val-ENE">0</span>
+                  <button type="button" class="btn btn-icon" data-attr-action="inc" data-attr="ENE">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="3">
+            <div class="skills-toolbar">
+              <div>
+                <strong>Pontos de Perícia:</strong> <span id="skills-trained-count">0</span> / <span id="skills-limit-display">4</span>
+                <span style="margin-left:12px; font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">
+                  (Treinado: 1 pt • Veterano: 2 pts • Expert: 3 pts)
+                </span>
+              </div>
+              <div class="form-inline-group">
+                <label class="form-label" for="custom-skill-limit">Limite de Referência (Mestre):</label>
+                <input type="number" id="custom-skill-limit" class="form-control input-compact" min="0" max="60" value="4">
+              </div>
+            </div>
+
+            <div id="skills-limit-warning" class="scp-alert warning" style="display:none;"></div>
+
+            <div class="table-responsive">
+              <table class="scp-table">
+                <thead>
+                  <tr>
+                    <th>Perícia</th>
+                    <th>Atributo</th>
+                    <th>Grau de Treinamento</th>
+                    <th>Custo</th>
+                    <th>Bônus</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="skills-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="4">
+            <div class="vitals-grid">
+              <div class="vital-card">
+                <h3>Pontos de Vida (PV)</h3>
+                <div class="formula-tag">Fórmula: 10 + FOR</div>
+                <div class="vital-split">
+                  <div class="form-group">
+                    <label class="form-label">PV Máximo</label>
+                    <input type="number" id="calc-pv-max" class="form-control" readonly>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="char-pv-current">PV Atual</label>
+                    <input type="number" id="char-pv-current" class="form-control" min="0">
+                  </div>
+                </div>
+              </div>
+
+              <div class="vital-card">
+                <h3>Sanidade (SAN)</h3>
+                <div class="formula-tag" id="san-formula-label">Fórmula: teto(FOR / 2) + MEN</div>
+                <div class="vital-split">
+                  <div class="form-group">
+                    <label class="form-label">SAN Máxima</label>
+                    <input type="number" id="calc-san-max" class="form-control" readonly>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="char-san-current">SAN Atual</label>
+                    <input type="number" id="char-san-current" class="form-control" min="0">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="defenses-grid">
+              <div class="defense-box">
+                <span class="def-title">Defesa</span>
+                <strong class="def-formula" id="calc-defense">1d20 + 0</strong>
+                <span class="def-sub">1d20 + FOR (Bloqueio/Absorção)</span>
+              </div>
+              <div class="defense-box">
+                <span class="def-title">Desvio</span>
+                <strong class="def-formula" id="calc-dodge">1d20 + 0</strong>
+                <span class="def-sub">1d20 + ENE (Esquiva)</span>
+              </div>
+              <div class="defense-box">
+                <span class="def-title">Contra-ataque</span>
+                <strong class="def-formula">1d20 natural</strong>
+                <span class="def-sub">Sem bônus • Dano dividido por 2</span>
+              </div>
+              <div class="defense-box">
+                <span class="def-title">Teste de Sanidade</span>
+                <strong class="def-formula" id="calc-san-roll">1d20</strong>
+                <span class="def-sub" id="calc-san-roll-desc">Rolagem padrão da credencial</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="5">
+            <div class="inventory-split">
+              <div class="inv-col">
+                <div class="inv-col-header">
+                  <h4>Inventário do Personagem</h4>
+                  <span class="badge" id="char-inv-count">0 Itens</span>
+                </div>
+                <p class="form-hint">Armas ocupam os 6 espaços de armamento da frente da ficha; equipamentos gerais preenchem o inventário no verso.</p>
+                <div id="char-inventory-list" class="item-stack"></div>
+              </div>
+
+              <div class="inv-col">
+                <div class="inv-col-header">
+                  <h4>Biblioteca de Equipamentos</h4>
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-quick-new-item">+ Cadastrar Item</button>
+                </div>
+                <input type="search" id="creator-item-search" class="form-control" placeholder="Filtrar biblioteca de itens..." style="margin-bottom:10px;">
+                <div id="creator-library-items" class="item-stack"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="6">
+            <div class="complements-grid">
+              <div class="complements-fields">
+                <div class="form-group">
+                  <label class="form-label" for="char-advantages">Vantagens (Definidas pelo Mestre)</label>
+                  <textarea id="char-advantages" class="form-control" rows="5" placeholder="Registre aptidões práticas, experiências prévias e bônus concedidos pelo Mestre..."></textarea>
+                </div>
+                <div class="form-group" style="margin-top:14px;">
+                  <label class="form-label" for="char-notes">Anotações &amp; Histórico Operacional</label>
+                  <textarea id="char-notes" class="form-control" rows="6" placeholder="Observações psicológicas, ocorrências em contenção, contatos ou histórico..."></textarea>
+                </div>
+              </div>
+
+              <div class="portrait-box">
+                <span class="form-label">Retrato de Identificação</span>
+                <div class="portrait-preview" id="portrait-preview-container">
+                  <span class="portrait-placeholder">SEM IMAGEM</span>
+                </div>
+                <input type="file" id="char-portrait-input" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="portrait-actions">
+                  <button type="button" class="btn btn-sm" id="btn-select-portrait">Selecionar Imagem</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="btn-remove-portrait" style="display:none;">Remover</button>
+                </div>
+                <span class="form-hint">Formatos: PNG, JPG ou WEBP. Armazenado localmente no IndexedDB.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="creator-step" data-step-panel="7">
+            <div id="review-container" class="review-summary"></div>
+          </div>
+
+          <div class="creator-footer">
+            <button type="button" class="btn" id="btn-prev-step">← Etapa Anterior</button>
+            <div class="creator-footer-right">
+              <button type="button" class="btn btn-primary" id="btn-next-step">Próxima Etapa →</button>
+              <button type="button" class="btn btn-primary" id="btn-save-character" style="display:none;">Salvar Registro de Pessoal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-equipment" class="view-section">
+      <div class="scp-panel">
+        <div class="scp-panel-header">
+          <h2 class="scp-panel-title">Arsenal &amp; Biblioteca de Equipamentos</h2>
+          <button type="button" class="btn btn-primary" id="btn-open-item-modal">+ Novo Equipamento</button>
+        </div>
+        <div class="scp-panel-body">
+          <div class="filter-bar" style="grid-template-columns: 2fr 1fr;">
+            <div class="form-group">
+              <label class="form-label" for="search-library-item">Pesquisar Equipamento</label>
+              <input type="search" id="search-library-item" class="form-control" placeholder="Nome, dano, alcance ou descrição...">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filter-item-type">Tipo</label>
+              <select id="filter-item-type" class="form-control">
+                <option value="all">Todos os Tipos</option>
+                <option value="Arma branca">Arma branca</option>
+                <option value="Arma de fogo">Arma de fogo</option>
+              </select>
+            </div>
+          </div>
+          <div id="equipment-library-grid" class="equipment-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reference" class="view-section">
+      <div class="scp-panel">
+        <div class="scp-panel-header">
+          <h2 class="scp-panel-title">Manual Operacional — Referência Rápida</h2>
+          <span class="badge">Sistema de Campo</span>
+        </div>
+        <div class="scp-panel-body reference-grid">
+          <div class="ref-block">
+            <h3>Classificação de Anomalias &amp; Sanidade</h3>
+            <table class="scp-table">
+              <thead>
+                <tr>
+                  <th>Classe</th>
+                  <th>Quem Testa</th>
+                  <th>Perda em Falha</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Safe</strong></td>
+                  <td>Apenas Classe-D</td>
+                  <td>1d4 SAN</td>
+                </tr>
+                <tr>
+                  <td><strong>Euclid</strong></td>
+                  <td>Todos os presentes</td>
+                  <td>2d4 SAN</td>
+                </tr>
+                <tr>
+                  <td><strong>Keter</strong></td>
+                  <td>Todos os presentes</td>
+                  <td>3d4 SAN</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="form-hint" style="margin-top:8px;">DT sugerida: Classe-D (5 / 10 / 15) • Funcionários N1–N4 (0 / 5 / 10). Ao atingir 0 SAN ocorre Colapso Psicológico.</p>
+          </div>
+
+          <div class="ref-block">
+            <h3>Regras de Combate &amp; Dano</h3>
+            <ul class="ref-list">
+              <li><strong>Ataque Corpo a Corpo:</strong> 1d20 + Luta + FOR</li>
+              <li><strong>Ataque à Distância:</strong> 1d20 + Pontaria + ENE</li>
+              <li><strong>Acerto:</strong> O total do atacante deve ser estritamente maior que a reação defensiva (empate favorece o defensor).</li>
+              <li><strong>Defesa:</strong> 1d20 + FOR | <strong>Desvio:</strong> 1d20 + ENE</li>
+              <li><strong>Contra-ataque:</strong> 1d20 natural (sem bônus); causa metade do dano normal (Dano ÷ 2).</li>
+              <li><strong>Dano Arma Branca:</strong> FOR + Dano Base (×2 se treinado).</li>
+              <li><strong>Dano Arma de Fogo:</strong> Dano Base (×2 se treinado).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="scp-footer">
+    FUNDAÇÃO SCP • SISTEMA DE CAMPO • ARMAZENAMENTO LOCAL SEGURO (INDEXEDDB / LOCALSTORAGE)
+  </footer>
+
+  <div class="scp-modal-backdrop" id="item-modal" role="dialog" aria-modal="true">
+    <div class="scp-modal">
+      <div class="scp-modal-header">
+        <h3 class="scp-modal-title" id="item-modal-title">Cadastrar Equipamento</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="item-modal">✕</button>
+      </div>
+      <div class="scp-modal-body">
+        <input type="hidden" id="item-edit-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="item-name">Nome do Item <span class="req">*</span></label>
+            <input type="text" id="item-name" class="form-control" placeholder="Ex.: Faca Tática, Pistola 9mm">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="item-type">Tipo de Arma <span class="req">*</span></label>
+            <select id="item-type" class="form-control">
+              <option value="Arma branca">Arma branca</option>
+              <option value="Arma de fogo">Arma de fogo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="item-damage">Dano Base <span class="req">*</span></label>
+            <input type="text" id="item-damage" class="form-control" placeholder="Ex.: 4, 1d6, 2d8">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="item-range">Distância / Alcance <span class="req">*</span></label>
+            <input type="text" id="item-range" class="form-control" placeholder="Ex.: Corpo a corpo, Curto (15m)">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="item-desc">Descrição / Informações Adicionais</label>
+            <textarea id="item-desc" class="form-control" rows="3" placeholder="Detalhes operacionais, calibre, observações..."></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Imagem do Equipamento (Opcional)</label>
+            <div class="item-img-upload">
+              <div id="item-img-preview" class="item-img-box">Sem imagem</div>
+              <div>
+                <input type="file" id="item-img-input" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" class="btn btn-sm" id="btn-select-item-img">Escolher Arquivo</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-remove-item-img" style="display:none;">Remover</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scp-modal-footer">
+        <button type="button" class="btn" data-close-modal="item-modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-item">Salvar Equipamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scp-modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="scp-modal">
+      <div class="scp-modal-header">
+        <h3 class="scp-modal-title" id="confirm-modal-title">Confirmação Operacional</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="confirm-modal">✕</button>
+      </div>
+      <div class="scp-modal-body">
+        <p id="confirm-modal-message" style="margin:0;"></p>
+      </div>
+      <div class="scp-modal-footer">
+        <button type="button" class="btn" data-close-modal="confirm-modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirm-modal-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-lightbox" id="image-lightbox" role="dialog" aria-modal="true">
+    <button type="button" class="btn btn-sm image-lightbox-close" id="btn-close-lightbox">Fechar [ESC]</button>
+    <div class="image-lightbox-content">
+      <img id="lightbox-img" src="" alt="Imagem ampliada">
+      <span class="image-lightbox-caption" id="lightbox-caption"></span>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
