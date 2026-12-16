@@ -865,6 +865,22 @@ export class CharacterCreatorController {
       this.openItemModal(null);
     });
 
+    document.getElementById('btn-export-arsenal').addEventListener('click', () => {
+      this.handleExportArsenal();
+    });
+
+    const importInput = document.getElementById('import-arsenal-input');
+    document.getElementById('btn-import-arsenal').addEventListener('click', () => {
+      importInput.click();
+    });
+
+    importInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      await this.handleImportArsenal(file);
+      importInput.value = '';
+    });
+
     document.getElementById('search-library-item').addEventListener('input', () => {
       this.renderEquipmentLibrary();
     });
@@ -931,6 +947,130 @@ export class CharacterCreatorController {
         );
       }
     });
+  }
+
+  async handleExportArsenal() {
+    try {
+      const allItems = await getAllItems();
+      if (allItems.length === 0) {
+        this.notify('Arsenal Vazio', 'Não há equipamentos cadastrados para exportar.', 'warning');
+        return;
+      }
+
+      const exportedItems = await Promise.all(
+        allItems.map(async (item) => {
+          const imageDataUrl = item.imageId ? await getImage(item.imageId) : null;
+          return {
+            name: item.name,
+            type: item.type,
+            damage: item.damage,
+            range: item.range,
+            description: item.description || '',
+            imageDataUrl
+          };
+        })
+      );
+
+      const payload = {
+        system: 'FUNDAÇÃO SCP — Sistema de Campo',
+        exportType: 'arsenal',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        items: exportedItems
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `SCP_Arsenal_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      this.notify(
+        'Arsenal Exportado',
+        `${exportedItems.length} equipamento(s) exportado(s) com imagens para envio.`,
+        'success'
+      );
+    } catch (err) {
+      console.error(err);
+      this.notify('Erro na Exportação', 'Não foi possível gerar o arquivo do arsenal.', 'error');
+    }
+  }
+
+  async handleImportArsenal(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const incomingItems = Array.isArray(parsed) ? parsed : parsed?.items;
+
+      if (!Array.isArray(incomingItems) || incomingItems.length === 0) {
+        this.notify('Arquivo Inválido', 'O arquivo selecionado não contém equipamentos válidos.', 'error');
+        return;
+      }
+
+      const allowedTypes = ['Arma branca', 'Arma de fogo', 'Outro'];
+      const existingItems = await getAllItems();
+      const existingBySignature = new Map(
+        existingItems.map((it) => [`${it.name.trim().toLowerCase()}|${it.type}`, it])
+      );
+
+      let importedCount = 0;
+      let updatedCount = 0;
+
+      for (const raw of incomingItems) {
+        if (!raw || !raw.name || !raw.damage || !raw.range) continue;
+
+        const name = String(raw.name).trim();
+        const type = allowedTypes.includes(raw.type) ? raw.type : 'Outro';
+        const damage = String(raw.damage).trim();
+        const range = String(raw.range).trim();
+        const description = String(raw.description || '').trim();
+
+        const sig = `${name.toLowerCase()}|${type}`;
+        const existing = existingBySignature.get(sig);
+
+        let imageId = existing ? existing.imageId : null;
+        if (typeof raw.imageDataUrl === 'string' && raw.imageDataUrl.startsWith('data:image/')) {
+          imageId = await saveImage(raw.imageDataUrl, imageId);
+        }
+
+        await saveItem({
+          id: existing ? existing.id : null,
+          name,
+          type,
+          damage,
+          range,
+          description,
+          imageId
+        });
+
+        if (existing) {
+          updatedCount++;
+        } else {
+          importedCount++;
+        }
+      }
+
+      await this.renderEquipmentLibrary();
+      await this.renderCreatorInventoryStep();
+
+      if (importedCount === 0 && updatedCount === 0) {
+        this.notify('Nada Importado', 'Nenhum item válido foi encontrado no arquivo.', 'warning');
+      } else {
+        this.notify(
+          'Arsenal Importado',
+          `${importedCount} novo(s) item(ns) adicionado(s) e ${updatedCount} atualizado(s).`,
+          'success'
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      this.notify('Falha na Importação', 'Verifique se o arquivo é um JSON exportado pelo sistema.', 'error');
+    }
   }
 
   async openItemModal(item) {
