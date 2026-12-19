@@ -200,60 +200,77 @@
     </div>
   </main>
 
-  <!-- Pop-up: Cadastrar Equipamento / Arma -->
+  <!-- Pop-ups lado a lado: Cadastrar/Editar Arma + Arsenal Já Registado -->
   <div class="scp-modal-backdrop" id="weapon-modal" role="dialog" aria-modal="true" aria-labelledby="weapon-modal-title">
-    <div class="scp-modal">
-      <div class="scp-modal-header">
-        <h3 class="scp-modal-title" id="weapon-modal-title">CADASTRAR NOVO EQUIPAMENTO</h3>
-        <button type="button" class="btn btn-sm" id="btn-close-weapon-modal">✕</button>
-      </div>
-      <div class="scp-modal-body">
-        <input type="hidden" id="wm-edit-index" value="-1">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="wm-name">NOME DO ITEM <span class="req">*</span></label>
-            <input type="text" id="wm-name" class="form-control" placeholder="Ex.: Faca Tática, Pistola 9mm">
-          </div>
+    <div class="weapon-dual-modal-group">
+      <div class="scp-modal">
+        <div class="scp-modal-header">
+          <h3 class="scp-modal-title" id="weapon-modal-title">CADASTRAR NOVO EQUIPAMENTO</h3>
+          <button type="button" class="btn btn-sm" id="btn-close-weapon-modal">✕</button>
+        </div>
+        <div class="scp-modal-body">
+          <input type="hidden" id="wm-edit-index" value="-1">
+          <input type="hidden" id="wm-selected-lib-id" value="">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="wm-name">NOME DO ITEM <span class="req">*</span></label>
+              <input type="text" id="wm-name" class="form-control" placeholder="Ex.: Faca Tática, Pistola 9mm">
+            </div>
 
-          <div class="form-group">
-            <label class="form-label" for="wm-type">TIPO DE ARMA <span class="req">*</span></label>
-            <select id="wm-type" class="form-control">
-              <option value="Arma branca">Arma branca</option>
-              <option value="Arma de fogo">Arma de fogo</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="wm-type">TIPO DE ARMA <span class="req">*</span></label>
+              <select id="wm-type" class="form-control">
+                <option value="Arma branca">Arma branca</option>
+                <option value="Arma de fogo">Arma de fogo</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label" for="wm-damage">DANO BASE <span class="req">*</span></label>
-            <input type="text" id="wm-damage" class="form-control" placeholder="Ex.: 4, 1d6, 2d8">
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="wm-damage">DANO BASE <span class="req">*</span></label>
+              <input type="text" id="wm-damage" class="form-control" placeholder="Ex.: 4, 1d6, 2d8">
+            </div>
 
-          <div class="form-group">
-            <label class="form-label" for="wm-range">DISTÂNCIA / ALCANCE <span class="req">*</span></label>
-            <input type="text" id="wm-range" class="form-control" placeholder="Ex.: Corpo a corpo, Curto (15m)">
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="wm-range">DISTÂNCIA / ALCANCE <span class="req">*</span></label>
+              <input type="text" id="wm-range" class="form-control" placeholder="Ex.: Corpo a corpo, Curto (15m)">
+            </div>
 
-          <div class="form-group full-width">
-            <label class="form-label" for="wm-improvements">DESCRIÇÃO / INFORMAÇÕES ADICIONAIS</label>
-            <textarea id="wm-improvements" class="form-control" rows="4" placeholder="Detalhes operacionais, calibre, observações..."></textarea>
-          </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="wm-improvements">DESCRIÇÃO / INFORMAÇÕES ADICIONAIS</label>
+              <textarea id="wm-improvements" class="form-control" rows="4" placeholder="Detalhes operacionais, calibre, observações..."></textarea>
+            </div>
 
-          <div class="form-group full-width">
-            <label class="form-label">IMAGEM DO EQUIPAMENTO (OPCIONAL)</label>
-            <div class="item-img-upload">
-              <div id="wm-img-preview" class="item-img-box">Sem imagem</div>
-              <div>
-                <input type="file" id="wm-img-input" accept="image/png,image/jpeg,image/webp" hidden>
-                <button type="button" class="btn btn-sm" id="btn-wm-select-img">ESCOLHER ARQUIVO</button>
-                <button type="button" class="btn btn-sm btn-danger" id="btn-wm-remove-img" style="display:none;">REMOVER</button>
+            <div class="form-group full-width">
+              <label class="form-label">IMAGEM DO EQUIPAMENTO (OPCIONAL)</label>
+              <div class="item-img-upload">
+                <div id="wm-img-preview" class="item-img-box">Sem imagem</div>
+                <div>
+                  <input type="file" id="wm-img-input" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" class="btn btn-sm" id="btn-wm-select-img">ESCOLHER ARQUIVO</button>
+                  <button type="button" class="btn btn-sm btn-danger" id="btn-wm-remove-img" style="display:none;">REMOVER</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <div class="scp-modal-footer">
+          <button type="button" class="btn" id="btn-cancel-weapon-modal">CANCELAR</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-weapon-modal">SALVAR EQUIPAMENTO</button>
+        </div>
       </div>
-      <div class="scp-modal-footer">
-        <button type="button" class="btn" id="btn-cancel-weapon-modal">CANCELAR</button>
-        <button type="button" class="btn btn-primary" id="btn-confirm-weapon-modal">SALVAR EQUIPAMENTO</button>
+
+      <div class="scp-modal weapon-arsenal-modal" aria-label="Arsenal Já Registrado">
+        <div class="scp-modal-header">
+          <h3 class="scp-modal-title">ARSENAL JÁ REGISTRADO</h3>
+          <span class="badge" id="wm-arsenal-count">0 ITENS</span>
+        </div>
+        <div class="scp-modal-body weapon-arsenal-scroll">
+          <div class="weapon-arsenal-grid" id="wm-arsenal-list"></div>
+        </div>
+        <div class="scp-modal-footer">
+          <span class="form-hint" style="margin-right:auto;">Clique num item para preencher ou adicionar</span>
+        </div>
       </div>
     </div>
   </div>

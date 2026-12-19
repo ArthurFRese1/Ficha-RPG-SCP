@@ -43,6 +43,7 @@ function showToast(title, message, type = 'info') {
 
 let currentCharacter = null;
 let resolvedItems = [];
+let libraryItemsCache = [];
 let notesList = [];
 let portraitDataUrl = null;
 let manualPdfBytes = null;
@@ -75,6 +76,17 @@ function syncNotesBackToCharacter() {
     .join('\n\n');
 }
 
+async function refreshLibraryItemsCache() {
+  const allItems = await getAllItems();
+  libraryItemsCache = await Promise.all(
+    allItems.map(async (item) => ({
+      ...item,
+      imageUrl: item.imageId ? await getImage(item.imageId) : null
+    }))
+  );
+  return libraryItemsCache;
+}
+
 async function loadCharacterSheet() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get('id');
@@ -103,18 +115,17 @@ async function loadCharacterSheet() {
 
   notesList = normalizeNotes(currentCharacter);
 
-  const allItems = await getAllItems();
+  const allItems = await refreshLibraryItemsCache();
   const itemMap = new Map(allItems.map((i) => [i.id, i]));
 
   resolvedItems = [];
   for (const entry of currentCharacter.inventory) {
     const item = itemMap.get(entry.itemId);
     if (item) {
-      const imgUrl = item.imageId ? await getImage(item.imageId) : null;
       resolvedItems.push({
         ...item,
         trained: Boolean(entry.trained),
-        imageUrl: imgUrl
+        imageUrl: item.imageUrl || null
       });
     }
   }
@@ -394,18 +405,69 @@ function renderWeaponModalImagePreview() {
   }
 }
 
-function openWeaponModal(editIdx = -1) {
+function renderRegisteredArsenalInModal() {
+  const listEl = document.getElementById('wm-arsenal-list');
+  const countEl = document.getElementById('wm-arsenal-count');
+  if (!listEl) return;
+
+  if (countEl) {
+    countEl.textContent = `${libraryItemsCache.length} ${libraryItemsCache.length === 1 ? 'ITEM' : 'ITENS'}`;
+  }
+
+  if (!libraryItemsCache.length) {
+    listEl.innerHTML = `<div class="weapon-sheet-meta" style="grid-column: 1 / -1;">Nenhum equipamento registado no arsenal.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = libraryItemsCache
+    .map((item) => {
+      const thumbHtml = item.imageUrl
+        ? `<img src="${item.imageUrl}" alt="${escapeHTML(item.name)}">`
+        : `<span>SEM IMAGEM</span>`;
+
+      return `
+        <button type="button" class="weapon-arsenal-card" data-pick-arsenal-id="${escapeHTML(item.id)}" title="${escapeHTML(item.name)}">
+          <div class="weapon-arsenal-thumb">${thumbHtml}</div>
+          <span class="weapon-arsenal-name">${escapeHTML(item.name)}</span>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function fillWeaponModalFromLibraryItem(item) {
+  if (!item) return;
+  document.getElementById('wm-selected-lib-id').value = item.id || '';
+  document.getElementById('wm-name').value = item.name || '';
+  document.getElementById('wm-type').value = ['Arma branca', 'Arma de fogo', 'Outro'].includes(item.type)
+    ? item.type
+    : 'Arma branca';
+  document.getElementById('wm-damage').value = item.damage || '';
+  document.getElementById('wm-range').value = item.range || '';
+  document.getElementById('wm-improvements').value = item.description || '';
+  modalWeaponImageDataUrl = item.imageUrl || null;
+  document.getElementById('wm-img-input').value = '';
+  renderWeaponModalImagePreview();
+}
+
+async function openWeaponModal(editIdx = -1) {
   const modal = document.getElementById('weapon-modal');
   const titleEl = document.getElementById('weapon-modal-title');
   const confirmBtn = document.getElementById('btn-confirm-weapon-modal');
   document.getElementById('wm-edit-index').value = String(editIdx);
+  document.getElementById('wm-selected-lib-id').value = '';
+
+  await refreshLibraryItemsCache();
+  renderRegisteredArsenalInModal();
 
   if (editIdx >= 0 && resolvedItems[editIdx]) {
     const w = resolvedItems[editIdx];
     titleEl.textContent = 'EDITAR EQUIPAMENTO';
     confirmBtn.textContent = 'SALVAR EQUIPAMENTO';
     document.getElementById('wm-name').value = w.name || '';
-    document.getElementById('wm-type').value = w.type === 'Arma de fogo' ? 'Arma de fogo' : 'Arma branca';
+    document.getElementById('wm-type').value = ['Arma branca', 'Arma de fogo', 'Outro'].includes(w.type)
+      ? w.type
+      : 'Arma branca';
     document.getElementById('wm-damage').value = w.damage || '';
     document.getElementById('wm-range').value = w.range || '';
     document.getElementById('wm-improvements').value = w.description || '';
@@ -434,6 +496,7 @@ async function saveWeaponFromModal() {
   if (!currentCharacter) return;
 
   const editIdx = Number(document.getElementById('wm-edit-index').value);
+  const selectedLibId = document.getElementById('wm-selected-lib-id').value;
   const name = document.getElementById('wm-name').value.trim();
   const type = document.getElementById('wm-type').value;
   const damage = document.getElementById('wm-damage').value.trim();
@@ -446,7 +509,8 @@ async function saveWeaponFromModal() {
   }
 
   const existing = editIdx >= 0 ? resolvedItems[editIdx] : null;
-  let imageId = existing?.imageId || null;
+  const libMatch = selectedLibId ? libraryItemsCache.find((it) => it.id === selectedLibId) : null;
+  let imageId = existing?.imageId || libMatch?.imageId || null;
 
   if (modalWeaponImageDataUrl) {
     imageId = await saveImage(modalWeaponImageDataUrl, imageId);
@@ -455,7 +519,7 @@ async function saveWeaponFromModal() {
   }
 
   const savedItem = await saveItem({
-    id: existing?.id,
+    id: existing?.id || libMatch?.id,
     name,
     type,
     damage,
@@ -464,6 +528,8 @@ async function saveWeaponFromModal() {
     imageId,
     trained: Boolean(existing?.trained)
   });
+
+  await refreshLibraryItemsCache();
 
   const resolvedObj = {
     ...savedItem,
@@ -818,6 +884,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-confirm-weapon-modal').addEventListener('click', saveWeaponFromModal);
   document.getElementById('weapon-modal').addEventListener('click', (e) => {
     if (e.target.id === 'weapon-modal') closeWeaponModal();
+  });
+
+  document.getElementById('wm-arsenal-list').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-pick-arsenal-id]');
+    if (!card) return;
+    const itemId = card.dataset.pickArsenalId;
+    const found = libraryItemsCache.find((it) => it.id === itemId);
+    if (found) {
+      fillWeaponModalFromLibraryItem(found);
+      showToast('Item Carregado', `"${found.name}" carregado no formulário.`, 'info');
+    }
   });
 
   document.getElementById('btn-wm-select-img').addEventListener('click', () => {
